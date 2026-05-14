@@ -3,27 +3,153 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart AI 🇮🇱</title>
+  <title>Smart AI</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: -apple-system, Arial, sans-serif;
-      background: radial-gradient(125% 125% at 50% 101%, rgba(245,87,2,1) 10.5%, rgba(245,120,2,1) 16%, rgba(245,140,2,1) 17.5%, rgba(245,170,100,1) 25%, rgba(238,174,202,1) 40%, rgba(202,179,214,1) 65%, rgba(148,201,233,1) 100%);
+      background: #0f0f0f;
       color: #fff;
       height: 100vh;
       display: flex;
+      overflow: hidden;
+    }
+
+    /* ===== SIDEBAR ===== */
+    #sidebar {
+      width: 260px;
+      background: #161616;
+      border-left: 1px solid #222;
+      display: flex;
       flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    #sidebar-header {
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #new-chat-btn {
+      margin: 12px;
+      padding: 10px;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: calc(100% - 24px);
+    }
+
+    #new-chat-btn:hover { background: #1d4ed8; }
+
+    #conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+    }
+
+    .conv-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .conv-item:hover { background: #1e1e1e; color: #fff; }
+    .conv-item.active { background: #1e1e1e; color: #fff; }
+
+    .conv-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .conv-delete {
+      opacity: 0;
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .conv-item:hover .conv-delete { opacity: 1; }
+    .conv-delete:hover { color: #ef4444; }
+
+    #sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid #222;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-btn {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      background: none;
+      color: #aaa;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-btn:hover { background: #1e1e1e; color: #fff; }
+
+    /* ===== MAIN ===== */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     #header {
-      padding: 16px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 600;
-      color: #eee;
+      padding: 14px 20px;
       border-bottom: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
+
+    #header-title { font-size: 16px; font-weight: 600; flex: 1; }
+
+    /* מצבים */
+    #mode-selector {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1.5px solid #333;
+      background: none;
+      color: #888;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn:hover { border-color: #555; color: #ccc; }
+    .mode-btn.active { border-color: #2563eb; color: #60a5fa; background: #1d3e8020; }
 
     #messages {
       flex: 1;
@@ -34,8 +160,22 @@
       gap: 14px;
     }
 
+    #empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #444;
+    }
+
+    #empty-state .logo { font-size: 48px; }
+    #empty-state h2 { font-size: 22px; color: #666; }
+    #empty-state p { font-size: 14px; color: #444; }
+
     .msg {
-      max-width: 65%;
+      max-width: 70%;
       padding: 12px 16px;
       border-radius: 18px;
       line-height: 1.6;
@@ -43,34 +183,21 @@
       white-space: pre-wrap;
     }
 
-    .user {
-      background: #2563eb;
-      align-self: flex-start;
-      border-bottom-right-radius: 4px;
-    }
+    .user { background: #2563eb; align-self: flex-start; border-bottom-right-radius: 4px; }
+    .ai { background: #1e1e1e; align-self: flex-end; border-bottom-left-radius: 4px; color: #e5e5e5; }
+    .typing { color: #555; font-style: italic; background: #1a1a1a; }
 
-    .ai {
-      background: #1e1e1e;
-      align-self: flex-end;
-      border-bottom-left-radius: 4px;
-      color: #e5e5e5;
-    }
-
-    .typing { color: #666; font-style: italic; background: #1a1a1a; }
-
-    /* תיבת קלט */
-    #input-wrapper {
-      padding: 16px 20px 24px;
-    }
+    /* ===== INPUT ===== */
+    #input-wrapper { padding: 12px 20px 20px; }
 
     #prompt-box {
       background: #1c1c1e;
-      border-radius: 18px;
-      padding: 14px 16px 10px;
+      border-radius: 16px;
+      padding: 12px 14px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 0 0 1px #2e2e2e;
+      gap: 8px;
+      box-shadow: 0 0 0 1px #2a2a2a;
     }
 
     #input {
@@ -78,7 +205,7 @@
       border: none;
       outline: none;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       resize: none;
       width: 100%;
       min-height: 24px;
@@ -88,22 +215,18 @@
       line-height: 1.5;
     }
 
-    #input::placeholder { color: #555; }
+    #input::placeholder { color: #444; }
 
-    #toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    #toolbar { display: flex; align-items: center; gap: 6px; }
 
     .tool-btn {
       background: none;
       border: none;
-      color: #888;
+      color: #666;
       cursor: pointer;
       padding: 5px;
       border-radius: 8px;
-      font-size: 18px;
+      font-size: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -112,147 +235,486 @@
 
     .tool-btn:hover { color: #fff; }
 
-    .divider {
-      width: 1px;
-      height: 20px;
-      background: #333;
-      margin: 0 2px;
-    }
-
     .tag-btn {
       display: flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 20px;
       border: 1.5px solid;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       background: none;
       transition: opacity 0.2s;
     }
 
-    .tag-btn:hover { opacity: 0.8; }
-
     .tag-web { color: #38bdf8; border-color: #38bdf8; }
-    .tag-web.active { background: #0ea5e920; }
+    .tag-web.off { opacity: 0.35; }
 
     #spacer { flex: 1; }
 
-    #mic-btn {
-      width: 36px;
-      height: 36px;
+    #send-btn {
+      width: 34px; height: 34px;
       border-radius: 50%;
-      background: #fff;
+      background: #2563eb;
       border: none;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
-      transition: background 0.2s;
     }
 
-    #mic-btn:hover { background: #ddd; }
-    #mic-btn.recording { background: #ef4444; }
+    #send-btn:hover { background: #1d4ed8; }
+
+    /* ===== MODALS ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000a;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 28px;
+      width: 480px;
+      max-width: 95vw;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal h2 { font-size: 18px; font-weight: 700; }
+    .modal p { color: #888; font-size: 14px; line-height: 1.6; }
+
+    .modal input, .modal textarea {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .modal input:focus, .modal textarea:focus { border-color: #2563eb; }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .btn-primary {
+      padding: 9px 20px;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-secondary {
+      padding: 9px 20px;
+      background: none;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #aaa;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #222; color: #fff; }
+
+    .code-block {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #60a5fa;
+      word-break: break-all;
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #aaa;
+      font-size: 12px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { color: #fff; }
+
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num {
+      width: 24px; height: 24px;
+      background: #2563eb;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .api-key-status {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .api-key-status.set { background: #14532d30; color: #4ade80; border: 1px solid #166534; }
+    .api-key-status.unset { background: #7f1d1d30; color: #f87171; border: 1px solid #991b1b; }
   </style>
 </head>
 <body>
-  <div id="header">Smart AI 🇮🇱</div>
-  <div id="messages"></div>
 
-  <div id="input-wrapper">
-    <div id="prompt-box">
-      <textarea id="input" rows="1" placeholder="כתוב הודעה..."></textarea>
-      <div id="toolbar">
-        <button class="tool-btn" title="צרף קובץ">📎</button>
-        <button class="tag-btn tag-web" id="web-btn" title="חיפוש אינטרנט">
-          🌐 <span>חיפוש</span>
-        </button>
-        <div class="divider"></div>
-        <div id="spacer"></div>
-        <button id="mic-btn" title="קול">🎤</button>
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="sidebar-header">🧠 Smart AI</div>
+    <button id="new-chat-btn">+ שיחה חדשה</button>
+    <div id="conv-list"></div>
+    <div id="sidebar-footer">
+      <button class="sidebar-btn" onclick="openInstall()">📦 התקנה</button>
+      <button class="sidebar-btn" onclick="openApiKey()">
+        🔑 API Key
+        <span id="key-status" class="api-key-status unset">לא מוגדר</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="header">
+      <div id="header-title">שיחה חדשה</div>
+      <div id="mode-selector">
+        <button class="mode-btn active" data-mode="normal">רגיל</button>
+        <button class="mode-btn" data-mode="code">קוד</button>
+        <button class="mode-btn" data-mode="creative">יצירתי</button>
+        <button class="mode-btn" data-mode="formal">מקצועי</button>
+      </div>
+    </div>
+
+    <div id="messages">
+      <div id="empty-state">
+        <div class="logo">🧠</div>
+        <h2>Smart AI</h2>
+        <p>בחר מצב וכתוב הודעה כדי להתחיל</p>
+      </div>
+    </div>
+
+    <div id="input-wrapper">
+      <div id="prompt-box">
+        <textarea id="input" rows="1" placeholder="כתוב הודעה..."></textarea>
+        <div id="toolbar">
+          <button class="tag-btn tag-web" id="web-btn">🌐 חיפוש</button>
+          <div id="spacer"></div>
+          <button id="send-btn" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: API KEY -->
+  <div class="modal-overlay" id="apikey-modal">
+    <div class="modal">
+      <h2>🔑 Groq API Key</h2>
+      <p>כדי להשתמש ב-Smart AI צריך API Key חינמי מ-Groq.<br>הוא נשמר רק אצלך בדפדפן.</p>
+      <div class="step">
+        <div class="step-num">1</div>
+        <p>גש ל-<strong>console.groq.com</strong> → התחבר חינם</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <p>לחץ על <strong>API Keys</strong> → <strong>Create API Key</strong></p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <p>העתק את ה-Key והכנס אותו כאן:</p>
+      </div>
+      <input type="password" id="apikey-input" placeholder="gsk_..." />
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('apikey-modal')">ביטול</button>
+        <button class="btn-primary" onclick="saveApiKey()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALL -->
+  <div class="modal-overlay" id="install-modal">
+    <div class="modal">
+      <h2>📦 התקנת Smart AI</h2>
+      <p>התקן את Smart AI על כל מחשב Mac/Linux עם פקודה אחת:</p>
+      <div class="code-block">
+        curl -fsSL https://yonatandascalu12-cyber.github.io/smart-ai/install.sh | bash
+        <button class="copy-btn" onclick="copyInstall()">העתק</button>
+      </div>
+      <p>הסקריפט יתקין את כל מה שצריך אוטומטית ויבקש ממך את ה-Groq API Key.</p>
+      <div class="step">
+        <div class="step-num">1</div>
+        <p>פתח טרמינל</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <p>הרץ את הפקודה למעלה</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <p>הכנס את ה-Groq API Key שלך (חינמי)</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <p>הרץ: <code>ai</code></p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModal('install-modal')">סגור</button>
       </div>
     </div>
   </div>
 
   <script>
-    const messages = document.getElementById("messages");
-    const input = document.getElementById("input");
-    const micBtn = document.getElementById("mic-btn");
-    const webBtn = document.getElementById("web-btn");
-    let history = [];
+    // ===== STATE =====
+    let currentConvId = null;
+    let currentMode = "normal";
     let webSearch = true;
+    let conversations = JSON.parse(localStorage.getItem("conversations") || "{}");
 
-    webBtn.addEventListener("click", () => {
+    // ===== API KEY =====
+    function getApiKey() { return localStorage.getItem("groq_api_key") || ""; }
+
+    function saveApiKey() {
+      const key = document.getElementById("apikey-input").value.trim();
+      if (!key) return alert("הכנס API Key");
+      localStorage.setItem("groq_api_key", key);
+      updateKeyStatus();
+      closeModal("apikey-modal");
+    }
+
+    function updateKeyStatus() {
+      const el = document.getElementById("key-status");
+      if (getApiKey()) {
+        el.textContent = "מוגדר ✓";
+        el.className = "api-key-status set";
+      } else {
+        el.textContent = "לא מוגדר";
+        el.className = "api-key-status unset";
+      }
+    }
+
+    // ===== CONVERSATIONS =====
+    function saveConversations() {
+      localStorage.setItem("conversations", JSON.stringify(conversations));
+    }
+
+    function renderConvList() {
+      const list = document.getElementById("conv-list");
+      list.innerHTML = "";
+      const ids = Object.keys(conversations).reverse();
+      ids.forEach(id => {
+        const conv = conversations[id];
+        const div = document.createElement("div");
+        div.className = "conv-item" + (id === currentConvId ? " active" : "");
+        div.innerHTML = `
+          <span class="conv-title">${conv.title}</span>
+          <button class="conv-delete" onclick="deleteConv('${id}', event)">✕</button>
+        `;
+        div.addEventListener("click", () => loadConv(id));
+        list.appendChild(div);
+      });
+    }
+
+    function newConv() {
+      const id = Date.now().toString();
+      conversations[id] = { title: "שיחה חדשה", history: [], mode: "normal" };
+      currentConvId = id;
+      saveConversations();
+      renderConvList();
+      clearChat();
+    }
+
+    function loadConv(id) {
+      currentConvId = id;
+      const conv = conversations[id];
+      clearChat(false);
+      setMode(conv.mode || "normal");
+      document.getElementById("header-title").textContent = conv.title;
+      conv.history.forEach(msg => {
+        if (msg.role === "user") addMessage(msg.content, "user");
+        else if (msg.role === "assistant") addMessage(msg.content, "ai");
+      });
+      renderConvList();
+    }
+
+    function deleteConv(id, e) {
+      e.stopPropagation();
+      delete conversations[id];
+      if (currentConvId === id) { currentConvId = null; clearChat(); }
+      saveConversations();
+      renderConvList();
+    }
+
+    function clearChat(showEmpty = true) {
+      const msgs = document.getElementById("messages");
+      msgs.innerHTML = "";
+      document.getElementById("header-title").textContent = "שיחה חדשה";
+      if (showEmpty) {
+        const empty = document.createElement("div");
+        empty.id = "empty-state";
+        empty.innerHTML = `<div class="logo">🧠</div><h2>Smart AI</h2><p>בחר מצב וכתוב הודעה כדי להתחיל</p>`;
+        msgs.appendChild(empty);
+      }
+    }
+
+    // ===== MODES =====
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      if (currentConvId && conversations[currentConvId]) {
+        conversations[currentConvId].mode = mode;
+        saveConversations();
+      }
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    // ===== WEB SEARCH =====
+    document.getElementById("web-btn").addEventListener("click", () => {
       webSearch = !webSearch;
-      webBtn.classList.toggle("active", webSearch);
-      webBtn.style.opacity = webSearch ? "1" : "0.4";
+      document.getElementById("web-btn").classList.toggle("off", !webSearch);
     });
 
-    input.addEventListener("input", () => {
-      input.style.height = "auto";
-      input.style.height = input.scrollHeight + "px";
-    });
-
+    // ===== MESSAGES =====
     function addMessage(text, role) {
+      const empty = document.getElementById("empty-state");
+      if (empty) empty.remove();
       const div = document.createElement("div");
       div.className = `msg ${role}`;
       div.textContent = text;
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
+      document.getElementById("messages").appendChild(div);
+      document.getElementById("messages").scrollTop = 9999;
       return div;
     }
 
+    // ===== SEND =====
     async function sendMessage() {
+      const input = document.getElementById("input");
       const text = input.value.trim();
       if (!text) return;
+
+      const apiKey = getApiKey();
+      if (!apiKey) { openApiKey(); return; }
+
+      if (!currentConvId) {
+        const id = Date.now().toString();
+        conversations[id] = { title: text.slice(0, 30), history: [], mode: currentMode };
+        currentConvId = id;
+        document.getElementById("header-title").textContent = conversations[id].title;
+        saveConversations();
+        renderConvList();
+      }
+
+      const conv = conversations[currentConvId];
       input.value = "";
       input.style.height = "auto";
 
       addMessage(text, "user");
       const typing = addMessage("מקליד...", "ai typing");
 
-      const res = await fetch("/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history, web: webSearch })
-      });
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            history: conv.history,
+            mode: currentMode,
+            api_key: apiKey,
+            web: webSearch
+          })
+        });
 
-      const data = await res.json();
-      typing.remove();
-      addMessage(data.answer, "ai");
+        const data = await res.json();
+        typing.remove();
 
-      history.push({ role: "user", content: text });
-      history.push({ role: "assistant", content: data.answer });
-    }
+        if (data.error) {
+          addMessage("שגיאה: " + data.error, "ai");
+          return;
+        }
 
-    input.addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
+        addMessage(data.answer, "ai");
+        conv.history.push({ role: "user", content: text });
+        conv.history.push({ role: "assistant", content: data.answer });
+        saveConversations();
+      } catch (e) {
+        typing.remove();
+        addMessage("שגיאת תקשורת עם השרת", "ai");
       }
-    });
-
-    // קול
-    let recognition;
-    if ("webkitSpeechRecognition" in window) {
-      recognition = new webkitSpeechRecognition();
-      recognition.lang = "he-IL";
-      recognition.onresult = e => {
-        input.value = e.results[0][0].transcript;
-        micBtn.classList.remove("recording");
-      };
-      recognition.onend = () => micBtn.classList.remove("recording");
     }
 
-    micBtn.addEventListener("click", () => {
-      if (!recognition) return alert("הדפדפן לא תומך בקול");
-      micBtn.classList.add("recording");
-      recognition.start();
+    document.getElementById("input").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
+
+    document.getElementById("input").addEventListener("input", function() {
+      this.style.height = "auto";
+      this.style.height = this.scrollHeight + "px";
+    });
+
+    document.getElementById("new-chat-btn").addEventListener("click", newConv);
+
+    // ===== MODALS =====
+    function openApiKey() {
+      document.getElementById("apikey-input").value = getApiKey();
+      document.getElementById("apikey-modal").classList.add("open");
+    }
+
+    function openInstall() {
+      document.getElementById("install-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.querySelectorAll(".modal-overlay").forEach(el => {
+      el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+    });
+
+    function copyInstall() {
+      navigator.clipboard.writeText("curl -fsSL https://yonatandascalu12-cyber.github.io/smart-ai/install.sh | bash");
+      event.target.textContent = "הועתק!";
+      setTimeout(() => event.target.textContent = "העתק", 2000);
+    }
+
+    // ===== INIT =====
+    updateKeyStatus();
+    renderConvList();
   </script>
 </body>
 </html>
